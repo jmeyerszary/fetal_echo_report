@@ -114,120 +114,113 @@
           </div>
         </div>
 
-        <h3>Badanie I trymestru — ryzyko 1:</h3>
+        <h3>Badanie I trymestru — ryzyka trisomii 1:</h3>
         <div class="field-grid cols-4">
           <label>T21 <input id="riskT21" type="text" inputmode="numeric" placeholder="np. 2500"></label>
           <label>T18 <input id="riskT18" type="text" inputmode="numeric" placeholder="np. 5000"></label>
           <label>T13 <input id="riskT13" type="text" inputmode="numeric" placeholder="np. 10000"></label>
+        </div>
+
+        <h3>Ryzyka zdarzeń położniczych 1:</h3>
+        <div class="field-grid cols-4">
           <label>Preeklampsja &lt;34 tc <input id="riskPe34" type="text" inputmode="numeric"></label>
           <label>Preeklampsja &lt;37 tc <input id="riskPe37" type="text" inputmode="numeric"></label>
           <label>IUGR/FGR &lt;37 tc <input id="riskFgr37" type="text" inputmode="numeric"></label>
           <label>Poród przedwczesny &lt;34 tc <input id="riskPrem34" type="text" inputmode="numeric"></label>
         </div>
 
-        <h3>Badanie II trymestru i ostatnie USG</h3>
-        <div class="field-grid cols-4">
-          <label>
-            Anatomia poza układem krążenia
-            <select id="anatomyStatus">
-              <option value="prawidłowa">prawidłowa</option>
-              <option value="nieprawidłowa">nieprawidłowa</option>
-              <option value="nieoceniona">nieoceniona</option>
-            </select>
-          </label>
-          <label>
-            Rozwój płodu
-            <select id="growthStatus">
-              <option value="prawidłowy">prawidłowy</option>
-              <option value="nieprawidłowy">nieprawidłowy</option>
-              <option value="nieoceniony">nieoceniony</option>
-            </select>
-          </label>
-          <label>
-            Przepływy obwodowe
-            <select id="peripheralFlows">
-              <option value="prawidłowe">prawidłowe</option>
-              <option value="nieprawidłowe">nieprawidłowe</option>
-              <option value="nieocenione">nieocenione</option>
-            </select>
-          </label>
-          <label>
-            Data ostatniego USG
-            <input id="lastUltrasoundDate" type="date">
-          </label>
-          <label>
-            EFW [g]
-            <input id="efw" type="number" min="0" step="1">
-          </label>
-          <label>
-            EFW [centyl]
-            <input id="efwCentile" type="number" min="0" max="100" step="0.1">
-          </label>
-          <label class="span-2">
-            Dodatkowe informacje z USG
-            <input id="ultrasoundNotes" type="text" placeholder="np. lokalizacja łożyska, dodatkowe nieprawidłowości">
-          </label>
+        <div class="subsection-header">
+          <h3>Badanie II trymestru i kolejne badania USG</h3>
+          <button id="addUltrasoundExam" class="button secondary compact" type="button">+ Dodaj badanie</button>
         </div>
+        <div id="ultrasoundExams" class="ultrasound-exams"></div>
       </section>
 
-      <section class="form-section" data-section="measurements">
-        <div class="section-heading">
+      <details class="form-section collapsible-section" data-section="biometry">
+        <summary class="section-heading">
           <span class="section-number">3</span>
+          <div>
+            <h2>Biometria</h2>
+            <p>Podstawowe pomiary biometryczne płodu</p>
+          </div>
+          <span class="collapse-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="section-content">
+          <div class="field-grid cols-4">
+            <label>BPD [mm] <input id="bpd" type="text" inputmode="decimal"></label>
+            <label>HC [mm] <input id="hc" type="text" inputmode="decimal"></label>
+            <label>AC [mm] <input id="ac" type="text" inputmode="decimal"></label>
+            <label>
+              FL [mm] <span class="required">*</span>
+              <input id="flInput" type="text" inputmode="decimal" placeholder="np. 52,4" required>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <details class="form-section collapsible-section" data-section="measurements">
+        <summary class="section-heading">
+          <span class="section-number">4</span>
           <div>
             <h2>Pomiary serca i Z-score</h2>
             <p>Schneider 2005; dla cieśni i przewodu tętniczego Pasquini 2007</p>
           </div>
-        </div>
+          <span class="collapse-icon" aria-hidden="true"></span>
+        </summary>
 
-        <div class="field-grid cols-4 measurement-context">
-          <label>
-            FL [mm] <span class="required">*</span>
-            <input id="flInput" type="text" inputmode="decimal" placeholder="np. 52,4" required>
-          </label>
-          <div class="metric">
-            <span>GA do obliczeń</span>
-            <strong id="gaMetric">—</strong>
+        <div class="section-content">
+          <div class="field-grid cols-4 measurement-context">
+            <div class="metric">
+              <span>FL z biometrii</span>
+              <strong id="flMetric">—</strong>
+            </div>
+            <div class="metric">
+              <span>GA do obliczeń</span>
+              <strong id="gaMetric">—</strong>
+            </div>
+            <div class="metric">
+              <span>Uzupełnione pomiary</span>
+              <strong id="measurementCount">0 / 16</strong>
+            </div>
+            <div class="metric">
+              <span>Wartości |Z| ≥ 1,645</span>
+              <strong id="abnormalCount">0</strong>
+            </div>
           </div>
-          <div class="metric">
-            <span>Uzupełnione pomiary</span>
-            <strong id="measurementCount">0 / 16</strong>
+
+          <div class="table-scroll">
+            <table class="data-table measurements-table">
+              <thead>
+                <tr>
+                  <th>Struktura</th>
+                  <th>Widok</th>
+                  <th>Pomiar [mm]</th>
+                  <th>Średnia FL</th>
+                  <th>Z (FL)</th>
+                  <th>Średnia GA</th>
+                  <th>Z (GA)</th>
+                </tr>
+              </thead>
+              <tbody id="measurementsBody"></tbody>
+            </table>
           </div>
-          <div class="metric">
-            <span>Wartości |Z| ≥ 1,645</span>
-            <strong id="abnormalCount">0</strong>
-          </div>
+
+          <div id="ratioStrip" class="ratio-strip"></div>
         </div>
+      </details>
 
-        <div class="table-scroll">
-          <table class="data-table measurements-table">
-            <thead>
-              <tr>
-                <th>Struktura</th>
-                <th>Widok</th>
-                <th>Pomiar [mm]</th>
-                <th>Średnia FL</th>
-                <th>Z (FL)</th>
-                <th>Średnia GA</th>
-                <th>Z (GA)</th>
-              </tr>
-            </thead>
-            <tbody id="measurementsBody"></tbody>
-          </table>
-        </div>
-
-        <div id="ratioStrip" class="ratio-strip"></div>
-      </section>
-
-      <section class="form-section" data-section="doppler">
-        <div class="section-heading">
-          <span class="section-number">4</span>
+      <details class="form-section collapsible-section" data-section="doppler">
+        <summary class="section-heading">
+          <span class="section-number">5</span>
           <div>
             <h2>Doppler</h2>
             <p>Prędkości w m/s; wartości pochodne są obliczane automatycznie</p>
           </div>
-        </div>
+          <span class="collapse-icon" aria-hidden="true"></span>
+        </summary>
 
-        <div class="table-scroll">
+        <div class="section-content">
+          <div class="table-scroll">
           <table class="data-table doppler-table">
             <thead>
               <tr>
@@ -299,21 +292,22 @@
                 <td><input id="mcaComment" type="text" placeholder="np. prawidłowy"></td>
               </tr>
             </tbody>
-          </table>
+            </table>
+          </div>
+          <p class="calculation-note">PG = 4 × vmax². Stosunki E/A, S/D i D/A są ilorazami podanych wartości; aplikacja nie nadaje im automatycznej interpretacji klinicznej.</p>
         </div>
-        <p class="calculation-note">PG = 4 × vmax². Stosunki E/A, S/D i D/A są ilorazami podanych wartości; aplikacja nie nadaje im automatycznej interpretacji klinicznej.</p>
-      </section>
+      </details>
 
       <section class="form-section" data-section="description">
         <div class="section-heading">
-          <span class="section-number">5</span>
+          <span class="section-number">6</span>
           <div>
             <h2>Opis badania</h2>
             <p>Zaznaczone zdania zostaną włączone do raportu</p>
           </div>
         </div>
 
-        <div id="findingsChecklist" class="checklist"></div>
+        <div id="findingsChecklist" class="findings-list"></div>
         <label class="block-label">
           Dodatkowy opis / nieprawidłowości
           <textarea id="additionalFindings" rows="4" placeholder="Opis zmian niewymienionych powyżej"></textarea>
@@ -322,7 +316,7 @@
 
       <section class="form-section" data-section="conclusion">
         <div class="section-heading">
-          <span class="section-number">6</span>
+          <span class="section-number">7</span>
           <div>
             <h2>Wnioski i zalecenia</h2>
             <p>Końcowa część opisu generowana z wybranych szablonów</p>

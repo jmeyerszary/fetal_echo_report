@@ -197,6 +197,54 @@ label,
   border-bottom: 1px solid var(--border);
 }
 
+summary.section-heading {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.section-heading::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-section:not([open]) .section-heading {
+  margin-bottom: -2px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.collapsible-section .section-heading > div {
+  flex: 1;
+}
+
+.section-content {
+  padding-top: 0;
+}
+
+.collapse-icon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.collapse-icon::before,
+.collapse-icon::after {
+  position: absolute;
+  inset: 8px 3px auto;
+  height: 2px;
+  content: "";
+  background: var(--accent);
+  transition: transform 0.18s ease;
+}
+
+.collapse-icon::after {
+  transform: rotate(90deg);
+}
+
+.collapsible-section[open] .collapse-icon::after {
+  transform: rotate(0);
+}
+
 .section-number {
   display: grid;
   width: 28px;
@@ -259,6 +307,86 @@ h3 {
   margin: 12px 0 0;
   color: var(--muted);
   font-size: 0.76rem;
+}
+
+.subsection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.subsection-header h3 {
+  margin: 0;
+}
+
+.ultrasound-exams {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ultrasound-exam {
+  padding: 13px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+}
+
+.ultrasound-exam-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 11px;
+}
+
+.ultrasound-exam h4 {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.fixed-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.remove-exam {
+  min-height: 30px;
+  padding: 4px 8px;
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ultrasound-line {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ultrasound-line.exam-date-line {
+  grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(0, 1fr));
+}
+
+.ultrasound-line.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ultrasound-line.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.compact-metric {
+  min-height: 58px;
 }
 
 .measurement-context {
@@ -452,6 +580,35 @@ output {
   min-height: 16px;
   margin: 2px 0 0;
   accent-color: var(--accent);
+}
+
+.findings-list {
+  display: grid;
+  gap: 7px;
+}
+
+.finding-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.76rem;
+}
+
+.finding-option select {
+  min-height: 32px;
+  padding-block: 5px;
+  font-size: 0.72rem;
+}
+
+.finding-option:has(option:checked[value="abnormal"]) {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--border));
 }
 
 .compact-list {
@@ -661,6 +818,10 @@ footer p {
   .compact-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .ultrasound-line.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 580px) {
@@ -675,6 +836,18 @@ footer p {
   .field-grid.cols-4,
   .checklist,
   .compact-list {
+    grid-template-columns: 1fr;
+  }
+
+  .subsection-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ultrasound-line.exam-date-line,
+  .ultrasound-line.four,
+  .ultrasound-line.three,
+  .finding-option {
     grid-template-columns: 1fr;
   }
 

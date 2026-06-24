@@ -17,7 +17,9 @@ Następnie wejdź na `http://localhost:8080`.
 - wskazanie, numer ciąży, LMP, EDD i GA;
 - ryzyka I trymestru: T21, T18, T13, preeklampsja, FGR/IUGR i poród przedwczesny;
 - wynik badania II trymestru / ostatniego USG, EFW i centyl;
+- powtarzalne wpisy kolejnych badań USG z datą i GA obliczanym względem EDD;
 - jakość obrazowania, liczba płodów, prezentacja, rytm i FHR;
+- biometria: BPD, HC, AC i FL;
 - pomiary serca: MV, LVmin, LVmaj, AV, AscAo, cieśń 3VT/SAG, DscAo, TV, RVmin, RVmaj, PV, MPA, RPA, LPA i DA;
 - Doppler: AV, PV, MV, TV, cieśń, DA, DV, UV, UA i MCA;
 - zdania opisu strukturalnego, nieprawidłowości, wnioski, zalecenia i komentarz.
@@ -32,6 +34,8 @@ Następnie wejdź na `http://localhost:8080`.
 - S/D dla UA i MCA oraz S/D i D/A dla DV;
 - proporcje Isth/DA, TV/MV, PV/AV i RVmin/LVmin;
 - lista brakujących pól wymaganych przed finalizacją.
+
+Sekcje biometrii, pomiarów serca i Dopplera są domyślnie zwinięte. Zdania opisu mają trzy stany: prawidłowe, nieprawidłowe (automatyczny szablon zaprzeczenia) i pomiń.
 
 Wartości ryzyka, EFW/centyl oraz interpretacje kliniczne pozostają danymi wejściowymi i nie są automatycznie wyznaczane.
 
