@@ -1,0 +1,44 @@
+Badanie echokardiograficzne płodu
+Wskazanie: podejrzenie wady wrodzonej serca
+Ciąża I, LMP, EDD , GA wd
+W bad I trym ryzyka T21 1:; T18 1:, T13 1: ; preekl. 34tc i 37tc - 1: i 1:; IUGR 37tc 1:; prem. 34tc 1:
+W bad II trym anatomia płodu prawidłowa, rozwój prawidłowy, przepływy obwodowe prawidłowe. Szacowana masa g (%);  
+Z ostatniego USG  - poza układem krążenia anatomia płodu prawidłowa, rozwój prawidłowy, przepływy obwodowe prawidłowe. Szacowana masa g (%); 
+.
+Doppler [m/s]		Fala zwrotna					
+AV	vmax	 	AR	–			
+PV 	vmax	 	PR	–			
+MV 	e/a	/	MR	–			
+TV 	e/a	/	TR	–
+Isth	vmax	/	rev	-
+DA	vmax		rev	-
+DV	s/d/a	//	rev a	-
+UV			puls.	-
+UA	PS/ED
+MCA	PS/ED
+.
+Jakość obrazowania [standardowa | niska | skrajnie zła]
+Pojedynczy żywy płód w położeniu [główkowym | miednicowym | poprzecznym]
+Ułożenie trzewi prawidłowe. Oś serca prawidłowa.
+Wielkość sylwetki serca prawidłowa. Osierdzie wolne. 
+Spływy żylne do przedsionków prawidłowe.
+FO prawidłowy. Przepływ przez FO prawidłowy.
+Wiązanie przedsionkowo-komorowe zgodne. Wiązania komorowo-naczyniowe zgodne.
+Wymiary jam serca prawidłowe. Kurczliwość komór serca prawidłowa. 
+Zastawki morfologicznie prawidłowe.
+Obraz naczyń śródpiersia prawidłowy. 
+Przepływy przez zastawki, naczynia śródpiersia i badane naczynia obwodowe prawidłowe. 
+Nie stwierdzono cech VSD.
+Rytm miarowy. FHR ok /min.
+Wn: Nie ma cech wady serca ani kariomiopatii
+Inne układy: nie badano.
+.
+Zalecenia: Dalsza opieka położnicza
+Kontrolne badanie echo serca płodu za 4 tyg
+Kontrolne badanie echo serca noworodka
+
+Sugeruję poród w ośrodku referencyjnym z zapleczem kardiologicznym; obraz nie wskazuje z wysokim prawdopodobieństwem na konieczność leczenia kardiochirurgicznego w wieku noworodkowym
+
+Komentarz: Pacjentkę  poinformowano o wyniku i ograniczeniach badania oraz o zaleceniach.
+Szczegółowo omówiono rodzaj i naturę wady, możliwości jej leczenia i rokowanie. 
+Uwagi końcowe: Układ krążenia płodu istotnie różni się od układu krążenia po porodzie zarówno budową jak i czynnościowo. Z uwagi na to oraz na ograniczenia wynikające z metody badania nie wszystkie wady serca i nieprawidłowości możliwe są do zdiagnozowania prenatalnie. Zarówno w przypadku postawienia diagnozy prenatalnie jak i w przypadku prawidłowego wyniku badania prenatalnego, ale pojawienia się wskazań do badania po porodzie, dziecko będzie wymagało badania ECHO.
