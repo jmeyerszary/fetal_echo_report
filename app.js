@@ -55,21 +55,21 @@ const zModels = {
 };
 
 const findingOptions = [
-  { normal: "Ułożenie trzewi prawidłowe.", abnormal: "Ułożenie trzewi nieprawidłowe." },
-  { normal: "Oś serca prawidłowa.", abnormal: "Oś serca nieprawidłowa." },
-  { normal: "Wielkość sylwetki serca prawidłowa.", abnormal: "Wielkość sylwetki serca nieprawidłowa." },
-  { normal: "Osierdzie wolne.", abnormal: "Osierdzie nie jest wolne." },
-  { normal: "Spływy żylne do przedsionków prawidłowe.", abnormal: "Spływy żylne do przedsionków nieprawidłowe." },
-  { normal: "FO prawidłowy.", abnormal: "FO nieprawidłowy." },
-  { normal: "Przepływ przez FO prawidłowy.", abnormal: "Przepływ przez FO nieprawidłowy." },
-  { normal: "Wiązanie przedsionkowo-komorowe zgodne.", abnormal: "Wiązanie przedsionkowo-komorowe niezgodne." },
-  { normal: "Wiązania komorowo-naczyniowe zgodne.", abnormal: "Wiązania komorowo-naczyniowe niezgodne." },
-  { normal: "Wymiary jam serca prawidłowe.", abnormal: "Wymiary jam serca nieprawidłowe." },
-  { normal: "Kurczliwość komór serca prawidłowa.", abnormal: "Kurczliwość komór serca nieprawidłowa." },
-  { normal: "Zastawki morfologicznie prawidłowe.", abnormal: "Zastawki morfologicznie nieprawidłowe." },
-  { normal: "Obraz naczyń śródpiersia prawidłowy.", abnormal: "Obraz naczyń śródpiersia nieprawidłowy." },
-  { normal: "Przepływy przez zastawki, naczynia śródpiersia i badane naczynia obwodowe prawidłowe.", abnormal: "Przepływy przez zastawki, naczynia śródpiersia lub badane naczynia obwodowe nieprawidłowe." },
-  { normal: "Nie stwierdzono cech VSD.", abnormal: "Stwierdzono cechy VSD." }
+  { stem: "Ułożenie trzewi", normal: "prawidłowe", abnormal: "nieprawidłowe" },
+  { stem: "Oś serca", normal: "prawidłowa", abnormal: "nieprawidłowa" },
+  { stem: "Wielkość sylwetki serca", normal: "prawidłowa", abnormal: "nieprawidłowa" },
+  { stem: "Osierdzie", normal: "wolne", abnormal: "nieprawidłowe" },
+  { stem: "Spływy żylne do przedsionków", normal: "prawidłowe", abnormal: "nieprawidłowe" },
+  { stem: "FO", normal: "prawidłowy", abnormal: "nieprawidłowy" },
+  { stem: "Przepływ przez FO", normal: "prawidłowy", abnormal: "nieprawidłowy" },
+  { stem: "Wiązanie przedsionkowo-komorowe", normal: "zgodne", abnormal: "niezgodne" },
+  { stem: "Wiązania komorowo-naczyniowe", normal: "zgodne", abnormal: "niezgodne" },
+  { stem: "Wymiary jam serca", normal: "prawidłowe", abnormal: "nieprawidłowe" },
+  { stem: "Kurczliwość komór serca", normal: "prawidłowa", abnormal: "nieprawidłowa" },
+  { stem: "Zastawki morfologicznie", normal: "prawidłowe", abnormal: "nieprawidłowe" },
+  { stem: "Obraz naczyń śródpiersia", normal: "prawidłowy", abnormal: "nieprawidłowy" },
+  { stem: "Przepływy przez zastawki, naczynia śródpiersia i badane naczynia obwodowe", normal: "prawidłowe", abnormal: "nieprawidłowe" },
+  { stem: "Ubytek w przegrodzie międzykomorowej (VSD)", normal: "nie stwierdzono", abnormal: "uwidoczniono" }
 ];
 
 const recommendationOptions = [
@@ -88,7 +88,7 @@ const commentOptions = [
 const $ = (id) => document.getElementById(id);
 const measurementInputs = new Map();
 let datingUpdateInProgress = false;
-let ultrasoundExamCounter = 0;
+let additionalExamCounter = 0;
 
 function parseNumber(value) {
   if (value === null || value === undefined) return null;
@@ -188,13 +188,13 @@ function renderChecklists() {
 function renderFindings() {
   $("findingsChecklist").innerHTML = findingOptions.map((item, index) => `
     <div class="finding-option">
-      <span>${escapeHtml(item.normal)}</span>
+      <span>${escapeHtml(item.stem)}</span>
       <label>
-        <span class="sr-only">Stan zdania: ${escapeHtml(item.normal)}</span>
-        <select id="finding-${index}" class="finding-state" data-normal="${escapeHtml(item.normal)}" data-abnormal="${escapeHtml(item.abnormal)}">
-          <option value="normal">Prawidłowe</option>
-          <option value="abnormal">Nieprawidłowe</option>
-          <option value="omit">Pomiń</option>
+        <span class="sr-only">Dopełnienie zdania: ${escapeHtml(item.stem)}</span>
+        <select id="finding-${index}" class="finding-state" data-index="${index}">
+          <option value="normal">${escapeHtml(item.normal)}</option>
+          <option value="abnormal">${escapeHtml(item.abnormal)}</option>
+          <option value="unavailable">nie dostępne</option>
         </select>
       </label>
     </div>
@@ -211,106 +211,196 @@ function renderChecklist(containerId, items, prefix) {
   `).join("");
 }
 
-function ultrasoundSelect(id, label, options, selected) {
+function fieldSelect(id, label, options, selected, dataField = "") {
   return `
     <label>
       ${label}
-      <select id="${id}">
+      <select id="${id}" ${dataField ? `data-field="${dataField}"` : ""}>
         ${options.map(([value, text]) => `<option value="${value}" ${value === selected ? "selected" : ""}>${text}</option>`).join("")}
       </select>
     </label>
   `;
 }
 
-function addUltrasoundExam(values = {}, fixed = false) {
-  const index = ultrasoundExamCounter++;
-  const card = document.createElement("article");
-  card.className = "ultrasound-exam";
-  card.dataset.examId = String(index);
-  card.dataset.fixed = String(fixed);
-  const title = fixed ? "Badanie II trymestru" : "Dodatkowe badanie USG";
-  card.innerHTML = `
-    <div class="ultrasound-exam-header">
-      <h4>${title}</h4>
-      ${fixed ? '<span class="fixed-label">wpis stały</span>' : '<button class="remove-exam" type="button">Usuń</button>'}
-    </div>
-    <div class="ultrasound-line exam-date-line">
-      <label>
-        Data badania
-        <input id="usg-${index}-date" data-field="date" type="date" value="${escapeHtml(values.date || "")}">
-      </label>
-    </div>
+function ultrasoundFields(index, values = {}, defaults = {}) {
+  return `
     <div class="ultrasound-line four">
       <div class="metric compact-metric">
         <span>GA z daty badania i EDD</span>
         <strong data-field="ga">—</strong>
       </div>
-      ${ultrasoundSelect(`usg-${index}-growth`, "Rozwój", [
+      ${fieldSelect(`exam-${index}-growth`, "Rozwój", [
         ["prawidłowy", "prawidłowy"],
         ["nieprawidłowy", "nieprawidłowy"],
-        ["nieoceniony", "nieoceniony"]
-      ], values.growth || "prawidłowy")}
-      <label>
-        EFW [g]
-        <input id="usg-${index}-efw" data-field="efw" type="number" min="0" step="1" value="${escapeHtml(values.efw || "")}">
-      </label>
-      <label>
-        EFW [centyl]
-        <input id="usg-${index}-centile" data-field="centile" type="number" min="0" max="100" step="0.1" value="${escapeHtml(values.centile || "")}">
-      </label>
+        ["nie oceniano", "nie oceniano"]
+      ], values.growth || defaults.growth || "prawidłowy", "growth")}
+      <label>EFW [g]<input id="exam-${index}-efw" data-field="efw" type="number" min="0" step="1" value="${escapeHtml(values.efw || "")}"></label>
+      <label>EFW [centyl]<input id="exam-${index}-centile" data-field="centile" type="number" min="0" max="100" step="0.1" value="${escapeHtml(values.centile || "")}"></label>
     </div>
     <div class="ultrasound-line three">
-      ${ultrasoundSelect(`usg-${index}-cardiac`, "Układ krążenia", [
+      ${fieldSelect(`exam-${index}-cardiac`, "Układ krążenia", [
         ["prawidłowy", "prawidłowy"],
         ["nieprawidłowy", "nieprawidłowy"],
-        ["nieoceniony", "nieoceniony"]
-      ], values.cardiac || "prawidłowy")}
-      ${ultrasoundSelect(`usg-${index}-other`, "Pozostałe układy", [
+        ["nie oceniano", "nie oceniano"]
+      ], values.cardiac || defaults.cardiac || "prawidłowy", "cardiac")}
+      ${fieldSelect(`exam-${index}-other`, "Pozostałe układy", [
         ["prawidłowe", "prawidłowe"],
         ["nieprawidłowe", "nieprawidłowe"],
-        ["nieocenione", "nieocenione"]
-      ], values.other || "prawidłowe")}
-      ${ultrasoundSelect(`usg-${index}-flows`, "Przepływy", [
+        ["nie oceniano", "nie oceniano"]
+      ], values.other || defaults.other || "prawidłowe", "other")}
+      ${fieldSelect(`exam-${index}-flows`, "Przepływy", [
         ["prawidłowe", "prawidłowe"],
         ["nieprawidłowe", "nieprawidłowe"],
-        ["nieocenione", "nieocenione"]
-      ], values.flows || "prawidłowe")}
+        ["nie oceniano", "nie oceniano"]
+      ], values.flows || defaults.flows || "prawidłowe", "flows")}
     </div>
-    <label class="block-label">
-      Dodatkowe informacje z USG
-      <textarea id="usg-${index}-notes" data-field="notes" rows="2">${escapeHtml(values.notes || "")}</textarea>
-    </label>
   `;
-  $("ultrasoundExams").appendChild(card);
-  renumberUltrasoundExams();
+}
+
+function renderSecondTrimesterExam(values = {}) {
+  const index = "second";
+  $("secondTrimesterExam").innerHTML = `
+    <article class="prenatal-fixed-exam exam-card" data-exam-type="second">
+      <div class="ultrasound-exam-header">
+        <h3>Badanie II trymestru</h3>
+        <label class="not-performed-toggle">
+          <input id="secondTrimesterNotPerformed" type="checkbox" ${values.notPerformed ? "checked" : ""}>
+          <span>nie wykonano</span>
+        </label>
+      </div>
+      <div id="secondTrimesterContent">
+        <div class="ultrasound-line exam-date-line">
+          <label>Data badania<input id="secondTrimesterDate" data-field="date" type="date" value="${escapeHtml(values.date || "")}"></label>
+        </div>
+        ${ultrasoundFields(index, values)}
+        <label class="block-label">Dodatkowe informacje z USG<textarea id="secondTrimesterNotes" data-field="notes" rows="2">${escapeHtml(values.notes || "")}</textarea></label>
+      </div>
+    </article>
+  `;
+}
+
+function addAdditionalExam(type = "usg", values = {}) {
+  const index = additionalExamCounter++;
+  const card = document.createElement("article");
+  card.className = "ultrasound-exam additional-exam";
+  card.dataset.examId = String(index);
+  card.dataset.examType = type;
+  const labels = { usg: "USG", echo: "ECHO", genetic: "Badanie genetyczne" };
+  let contextualFields = "";
+  if (type === "usg") {
+    contextualFields = `
+      ${ultrasoundFields(index, values, { cardiac: "nie oceniano", other: "nie oceniano", flows: "nie oceniano" })}
+      <label class="block-label">Dodatkowe informacje z USG<textarea data-field="notes" rows="2">${escapeHtml(values.notes || "")}</textarea></label>
+    `;
+  } else if (type === "echo") {
+    contextualFields = `
+      <div class="ultrasound-line three">
+        <div class="metric compact-metric"><span>GA z daty badania i EDD</span><strong data-field="ga">—</strong></div>
+        <label>FHR [/min]<input data-field="fhr" type="number" min="40" max="260" step="1" value="${escapeHtml(values.fhr || "")}"></label>
+        ${fieldSelect(`exam-${index}-echo-result`, "Wynik ECHO", [
+          ["prawidłowy", "prawidłowy"],
+          ["nieprawidłowy", "nieprawidłowy"],
+          ["niejednoznaczny", "niejednoznaczny"]
+        ], values.result || "prawidłowy", "result")}
+      </div>
+      <label class="block-label">Rozpoznanie / opis ECHO<textarea data-field="details" rows="3">${escapeHtml(values.details || "")}</textarea></label>
+    `;
+  } else {
+    contextualFields = `
+      <div class="ultrasound-line four">
+        ${fieldSelect(`exam-${index}-genetic-test`, "Rodzaj badania", [
+          ["NIPT", "NIPT"],
+          ["kariotyp", "kariotyp"],
+          ["mikromacierz", "mikromacierz (aCGH/SNP-array)"],
+          ["amniopunkcja", "amniopunkcja"],
+          ["biopsja kosmówki", "biopsja kosmówki"],
+          ["WES", "WES"],
+          ["inne", "inne"]
+        ], values.test || "NIPT", "test")}
+        <label>Materiał<input data-field="material" type="text" value="${escapeHtml(values.material || "")}" placeholder="np. krew matki, płyn owodniowy"></label>
+        ${fieldSelect(`exam-${index}-genetic-status`, "Status / interpretacja", [
+          ["prawidłowy", "prawidłowy"],
+          ["nieprawidłowy", "nieprawidłowy"],
+          ["niejednoznaczny", "niejednoznaczny"],
+          ["oczekuje", "oczekuje na wynik"]
+        ], values.status || "oczekuje", "status")}
+        <label>Laboratorium<input data-field="laboratory" type="text" value="${escapeHtml(values.laboratory || "")}"></label>
+      </div>
+      <label class="block-label">Wynik / wariant / rozpoznanie<textarea data-field="details" rows="3">${escapeHtml(values.details || "")}</textarea></label>
+      <label class="block-label">Dodatkowe informacje<textarea data-field="notes" rows="2">${escapeHtml(values.notes || "")}</textarea></label>
+    `;
+  }
+  card.innerHTML = `
+    <div class="ultrasound-exam-header">
+      <h4>${labels[type]}</h4>
+      <button class="remove-exam" type="button">Usuń</button>
+    </div>
+    <div class="ultrasound-line exam-date-line">
+      <label>Data badania<input data-field="date" type="date" value="${escapeHtml(values.date || "")}"></label>
+    </div>
+    ${contextualFields}
+  `;
+  $("additionalExams").appendChild(card);
+  renumberAdditionalExams();
   return card;
 }
 
-function renumberUltrasoundExams() {
-  document.querySelectorAll(".ultrasound-exam").forEach((card, index) => {
-    card.querySelector("h4").textContent = index === 0 ? "Badanie II trymestru" : `Dodatkowe badanie USG ${index}`;
+function renumberAdditionalExams() {
+  const counts = { usg: 0, echo: 0, genetic: 0 };
+  const labels = { usg: "USG", echo: "ECHO", genetic: "Badanie genetyczne" };
+  document.querySelectorAll(".additional-exam").forEach((card) => {
+    const type = card.dataset.examType;
+    counts[type] += 1;
+    card.querySelector("h4").textContent = `${labels[type]} ${counts[type]}`;
   });
 }
 
-function resetUltrasoundExams(exams = null) {
-  $("ultrasoundExams").innerHTML = "";
-  ultrasoundExamCounter = 0;
-  const source = exams?.length ? exams : [{}];
-  source.forEach((exam, index) => addUltrasoundExam(exam, index === 0));
+function resetPrenatalExams(data = {}) {
+  renderSecondTrimesterExam(data.secondTrimester || {});
+  $("additionalExams").innerHTML = "";
+  additionalExamCounter = 0;
+  (data.additionalExams || []).forEach((exam) => addAdditionalExam(exam.type, exam));
 }
 
-function collectUltrasoundExams() {
-  return Array.from(document.querySelectorAll(".ultrasound-exam")).map((card) => ({
-    fixed: card.dataset.fixed === "true",
-    date: card.querySelector('[data-field="date"]').value,
-    growth: card.querySelector('select[id$="-growth"]').value,
-    efw: card.querySelector('[data-field="efw"]').value,
-    centile: card.querySelector('[data-field="centile"]').value,
-    cardiac: card.querySelector('select[id$="-cardiac"]').value,
-    other: card.querySelector('select[id$="-other"]').value,
-    flows: card.querySelector('select[id$="-flows"]').value,
-    notes: card.querySelector('[data-field="notes"]').value
-  }));
+function fieldValue(card, field) {
+  return card.querySelector(`[data-field="${field}"]`)?.value || "";
+}
+
+function collectPrenatalExams() {
+  const secondCard = document.querySelector('[data-exam-type="second"]');
+  const secondTrimester = {
+    notPerformed: $("secondTrimesterNotPerformed").checked,
+    date: fieldValue(secondCard, "date"),
+    growth: fieldValue(secondCard, "growth"),
+    efw: fieldValue(secondCard, "efw"),
+    centile: fieldValue(secondCard, "centile"),
+    cardiac: fieldValue(secondCard, "cardiac"),
+    other: fieldValue(secondCard, "other"),
+    flows: fieldValue(secondCard, "flows"),
+    notes: fieldValue(secondCard, "notes")
+  };
+  const additionalExams = Array.from(document.querySelectorAll(".additional-exam")).map((card) => {
+    const type = card.dataset.examType;
+    return {
+      type,
+      date: fieldValue(card, "date"),
+      growth: fieldValue(card, "growth"),
+      efw: fieldValue(card, "efw"),
+      centile: fieldValue(card, "centile"),
+      cardiac: fieldValue(card, "cardiac"),
+      other: fieldValue(card, "other"),
+      flows: fieldValue(card, "flows"),
+      fhr: fieldValue(card, "fhr"),
+      result: fieldValue(card, "result"),
+      test: fieldValue(card, "test"),
+      material: fieldValue(card, "material"),
+      status: fieldValue(card, "status"),
+      laboratory: fieldValue(card, "laboratory"),
+      details: fieldValue(card, "details"),
+      notes: fieldValue(card, "notes")
+    };
+  });
+  return { secondTrimester, additionalExams };
 }
 
 function ultrasoundGa(dateValue) {
@@ -322,11 +412,15 @@ function ultrasoundGa(dateValue) {
   return formatGa(totalDays);
 }
 
-function updateUltrasoundGa() {
-  document.querySelectorAll(".ultrasound-exam").forEach((card) => {
+function updatePrenatalExamGa() {
+  $("firstTrimesterGa").textContent = ultrasoundGa($("firstTrimesterDate").value) || "—";
+  document.querySelectorAll(".exam-card, .additional-exam").forEach((card) => {
     const date = card.querySelector('[data-field="date"]').value;
-    card.querySelector('[data-field="ga"]').textContent = ultrasoundGa(date) || "—";
+    const output = card.querySelector('[data-field="ga"]');
+    if (output) output.textContent = ultrasoundGa(date) || "—";
   });
+  $("firstTrimesterContent").hidden = $("firstTrimesterNotPerformed").checked;
+  $("secondTrimesterContent").hidden = $("secondTrimesterNotPerformed").checked;
 }
 
 function escapeHtml(value) {
@@ -341,8 +435,7 @@ function buildMeasurementRows() {
   $("measurementsBody").innerHTML = measurements.map((measurement) => `
     <tr data-measurement="${measurement.id}">
       <td class="measurement-name">
-        <strong>${measurement.label}</strong>
-        <span>${measurement.full}</span>
+        <strong>${measurement.label}</strong> <span>${measurement.full}</span>
       </td>
       <td>${measurement.view}</td>
       <td><input id="measurement-${measurement.id}" type="text" inputmode="decimal" aria-label="${measurement.label} w mm"></td>
@@ -391,6 +484,74 @@ function renderZ(value) {
   return `<span class="z-value ${zClass(value)}">${formatZ(value)}</span>`;
 }
 
+function normalCdf(z) {
+  const sign = z < 0 ? -1 : 1;
+  const x = Math.abs(z) / Math.sqrt(2);
+  const t = 1 / (1 + 0.3275911 * x);
+  const coefficients = [0.254829592, -0.284496736, 1.421413741, -1.453152027, 1.061405429];
+  const erf = sign * (1 - (((((coefficients[4] * t + coefficients[3]) * t) + coefficients[2]) * t + coefficients[1]) * t + coefficients[0]) * t * Math.exp(-x * x));
+  return 0.5 * (1 + erf);
+}
+
+function calculateBiometry() {
+  const bpd = parseNumber($("bpd").value);
+  const hc = parseNumber($("hc").value);
+  const ac = parseNumber($("ac").value);
+  const fl = parseNumber($("flInput").value);
+  const ga = getGaDecimal();
+  let efw = null;
+  let efwZ = null;
+  let efwCentile = null;
+  let cua = null;
+
+  if ([hc, ac, fl].every((value) => value !== null && value > 0)) {
+    const hcCm = hc / 10;
+    const acCm = ac / 10;
+    const flCm = fl / 10;
+    const logWeight = 1.326 - 0.00326 * acCm * flCm + 0.0107 * hcCm + 0.0438 * acCm + 0.158 * flCm;
+    efw = 10 ** logWeight;
+
+    if (ga !== null && ga >= 22 && ga <= 40) {
+      const mu = -2.42272 + 1.86478 * Math.sqrt(ga) - 1.93299e-5 * ga ** 3;
+      const nu = 9.43643 + 9.41579 * (ga / 10) ** -2 - 83.54220 * Math.log(ga / 10) * (ga / 10) ** -2;
+      const sigma = 0.0193557 + 0.0310716 * (ga / 10) ** -2 - 0.0657587 * Math.log(ga / 10) * (ga / 10) ** -2;
+      efwZ = (((Math.log(efw) / mu) ** nu) - 1) / (sigma * nu);
+      efwCentile = normalCdf(efwZ) * 100;
+    }
+  }
+
+  if ([bpd, hc, ac, fl].every((value) => value !== null && value > 0)) {
+    const bpdCm = bpd / 10;
+    const hcCm = hc / 10;
+    const acCm = ac / 10;
+    const flCm = fl / 10;
+    cua = 10.85 + 0.060 * hcCm * flCm + 0.670 * bpdCm + 0.1680 * acCm;
+  }
+
+  $("efwCalculated").textContent = efw === null ? "—" : `${Math.round(efw)} g`;
+  $("efwCentileCalculated").textContent = efwCentile === null
+    ? (efw !== null && ga !== null && (ga < 22 || ga > 40) ? "poza zakresem 22–40 tc" : "—")
+    : `${formatNumber(efwCentile, 1)} c (Z ${formatZ(efwZ)})`;
+  $("cuaCalculated").textContent = cua === null ? "—" : `${formatGa(Math.round(cua * 7))} tc`;
+  return { bpd, hc, ac, fl, efw, efwZ, efwCentile, cua };
+}
+
+function calculateCardiacSize() {
+  const axis = parseNumber($("cardiacAxis").value);
+  const heartArea = parseNumber($("heartArea").value);
+  const chestArea = parseNumber($("chestArea").value);
+  const areaRatio = quotient(heartArea, chestArea);
+  const flags = [];
+  if (axis !== null && (axis < 25 || axis > 65)) flags.push(`Oś ${formatNumber(axis, 1)}° poza zakresem 25–65°.`);
+  if (areaRatio !== null && areaRatio > 0.35) flags.push(`Ha/Ca ${formatNumber(areaRatio, 2)} > 0,35.`);
+  $("heartChestRatio").textContent = formatNumber(areaRatio, 2);
+  $("heartChestRatio").closest(".metric").classList.toggle("metric-abnormal", areaRatio !== null && areaRatio > 0.35);
+  $("cardiacAxis").classList.toggle("input-abnormal", axis !== null && (axis < 25 || axis > 65));
+  $("cardiacFlags").textContent = flags.length ? `Nieprawidłowe: ${flags.join(" ")}` : "";
+  $("cardiacFlags").classList.toggle("warning-text", flags.length > 0);
+  return { axis, heartArea, chestArea, areaRatio, flags };
+}
+
 function calculateMeasurements() {
   const fl = parseNumber($("flInput").value);
   const ga = getGaDecimal();
@@ -412,6 +573,7 @@ function calculateMeasurements() {
     row.querySelector('[data-result="z-fl"]').innerHTML = renderZ(flResult?.z);
     row.querySelector('[data-result="mean-ga"]').textContent = formatNumber(gaResult?.predicted);
     row.querySelector('[data-result="z-ga"]').innerHTML = renderZ(gaResult?.z);
+    row.classList.toggle("measurement-abnormal", [flResult?.z, gaResult?.z].some((z) => z !== undefined && Math.abs(z) >= 1.645));
   });
 
   $("measurementCount").textContent = `${completed} / ${measurements.length}`;
@@ -485,14 +647,33 @@ function selectedTexts(containerId) {
 function selectedFindings() {
   return Array.from(document.querySelectorAll(".finding-state"))
     .map((select) => {
-      if (select.value === "omit") return null;
-      return select.value === "abnormal" ? select.dataset.abnormal : select.dataset.normal;
+      const item = findingOptions[Number(select.dataset.index)];
+      if (select.value === "unavailable") return `${item.stem} nie dostępne ocenie.`;
+      if (select.value === "abnormal") {
+        const prefix = `${item.stem} ${item.abnormal}`;
+        return splitTextLines($("additionalFindings").value).find((line) => line.startsWith(prefix))
+          || `${prefix} — [doprecyzuj].`;
+      }
+      return `${item.stem} ${item.normal}.`;
     })
     .filter(Boolean);
 }
 
-function hasAnyValue(ids) {
-  return ids.some((id) => $(id).value.trim() !== "");
+function splitTextLines(text) {
+  return text.split("\n").map((line) => line.trim()).filter(Boolean);
+}
+
+function syncAbnormalFindingLine(select) {
+  const item = findingOptions[Number(select.dataset.index)];
+  const prefix = `${item.stem} ${item.abnormal}`;
+  let lines = splitTextLines($("additionalFindings").value);
+  const existingIndex = lines.findIndex((line) => line.startsWith(prefix));
+  if (select.value === "abnormal" && existingIndex === -1) {
+    lines.push(`${prefix} — [doprecyzuj].`);
+  } else if (select.value !== "abnormal" && existingIndex !== -1) {
+    lines.splice(existingIndex, 1);
+  }
+  $("additionalFindings").value = lines.join("\n");
 }
 
 function formatDatePl(value) {
@@ -545,58 +726,106 @@ function buildDopplerReport(calculated) {
   const mcaPs = parseNumber($("mcaPs").value);
   const mcaEd = parseNumber($("mcaEd").value);
 
-  if (av !== null) lines.push(dopplerLine("AV", [`vmax ${formatNumber(av)} m/s`, `PG ${formatNumber(pressureGradient(av), 1)} mmHg`, `AR ${$("avReg").value}`]));
-  if (pv !== null) lines.push(dopplerLine("PV", [`vmax ${formatNumber(pv)} m/s`, `PG ${formatNumber(pressureGradient(pv), 1)} mmHg`, `PR ${$("pvReg").value}`]));
-  if (mvE !== null || mvA !== null) lines.push(dopplerLine("MV", [`e/a ${formatNumber(mvE)}/${formatNumber(mvA)}`, `E/A ${formatNumber(calculated.mvRatio)}`, `MR ${$("mvReg").value}`]));
-  if (tvE !== null || tvA !== null) lines.push(dopplerLine("TV", [`e/a ${formatNumber(tvE)}/${formatNumber(tvA)}`, `E/A ${formatNumber(calculated.tvRatio)}`, `TR ${$("tvReg").value}`]));
-  if (isth !== null) lines.push(dopplerLine("Isth", [`vmax ${formatNumber(isth)} m/s`, `PG ${formatNumber(pressureGradient(isth), 1)} mmHg`, `rev ${$("isthReverse").value}`]));
-  if (da !== null) lines.push(dopplerLine("DA", [`vmax ${formatNumber(da)} m/s`, `PG ${formatNumber(pressureGradient(da), 1)} mmHg`, `rev ${$("daReverse").value}`]));
-  if (dvS !== null || dvD !== null || dvA !== null) lines.push(dopplerLine("DV", [`s/d/a ${formatNumber(dvS)}/${formatNumber(dvD)}/${formatNumber(dvA)}`, `S/D ${formatNumber(calculated.dvSd)}`, `D/A ${formatNumber(calculated.dvDa)}`, `rev a ${$("dvReverse").value}`]));
-  if ($("uvPulsatile").value === "+") lines.push(`UV\tpuls. +`);
+  if (av !== null) lines.push(dopplerLine("AV", [`vmax ${formatNumber(av)} m/s`, `PG ${formatNumber(pressureGradient(av), 1)} mmHg`, $("avReg").value.trim()]));
+  if (pv !== null) lines.push(dopplerLine("PV", [`vmax ${formatNumber(pv)} m/s`, `PG ${formatNumber(pressureGradient(pv), 1)} mmHg`, $("pvReg").value.trim()]));
+  if (mvE !== null || mvA !== null) lines.push(dopplerLine("MV", [`e/a ${formatNumber(mvE)}/${formatNumber(mvA)}`, `E/A ${formatNumber(calculated.mvRatio)}`, $("mvReg").value.trim()]));
+  if (tvE !== null || tvA !== null) lines.push(dopplerLine("TV", [`e/a ${formatNumber(tvE)}/${formatNumber(tvA)}`, `E/A ${formatNumber(calculated.tvRatio)}`, $("tvReg").value.trim()]));
+  if (isth !== null) lines.push(dopplerLine("Isth", [`vmax ${formatNumber(isth)} m/s`, `PG ${formatNumber(pressureGradient(isth), 1)} mmHg`, $("isthReverse").value.trim()]));
+  if (da !== null) lines.push(dopplerLine("DA", [`vmax ${formatNumber(da)} m/s`, `PG ${formatNumber(pressureGradient(da), 1)} mmHg`, $("daReverse").value.trim()]));
+  if (dvS !== null || dvD !== null || dvA !== null) lines.push(dopplerLine("DV", [`s/d/a ${formatNumber(dvS)}/${formatNumber(dvD)}/${formatNumber(dvA)}`, `S/D ${formatNumber(calculated.dvSd)}`, `D/A ${formatNumber(calculated.dvDa)}`, $("dvReverse").value.trim()]));
+  if ($("uvPulsatile").value.trim() && $("uvPulsatile").value.trim() !== "puls. –") lines.push(`UV\t${$("uvPulsatile").value.trim()}`);
   if (uaPs !== null || uaEd !== null) lines.push(dopplerLine("UA", [`PS/ED ${formatNumber(uaPs)}/${formatNumber(uaEd)}`, `S/D ${formatNumber(calculated.uaSd)}`, $("uaComment").value.trim()]));
   if (mcaPs !== null || mcaEd !== null) lines.push(dopplerLine("MCA", [`PS/ED ${formatNumber(mcaPs)}/${formatNumber(mcaEd)}`, `S/D ${formatNumber(calculated.mcaSd)}`, $("mcaComment").value.trim()]));
   return lines.filter(Boolean).join("\n");
 }
 
-function hasUltrasoundData(exam) {
-  return exam.fixed || Boolean(exam.date || exam.efw || exam.centile || exam.notes);
+function ultrasoundReportLines(title, exam) {
+  const ga = ultrasoundGa(exam.date);
+  const headerDetails = [exam.date ? formatDatePl(exam.date) : "", ga ? `GA ${ga}` : ""].filter(Boolean).join(" · ");
+  const growthLine = [
+    exam.growth ? `Rozwój ${exam.growth}` : "",
+    exam.efw ? `EFW ${exam.efw} g${exam.centile ? ` (${formatNumber(parseNumber(exam.centile), 1)} centyl)` : ""}` : ""
+  ].filter(Boolean).join(". ");
+  return [
+    `${title}${headerDetails ? ` — ${headerDetails}` : ""}`,
+    growthLine ? `${growthLine}.` : "",
+    `Układ krążenia ${exam.cardiac}. Pozostałe układy ${exam.other}. Przepływy ${exam.flows}.`,
+    exam.notes?.trim()
+  ].filter(Boolean);
 }
 
-function buildUltrasoundReport() {
-  return collectUltrasoundExams()
-    .filter(hasUltrasoundData)
-    .map((exam, index) => {
-      const title = index === 0 ? "BADANIE II TRYMESTRU" : `DODATKOWE BADANIE USG ${index}`;
-      const ga = ultrasoundGa(exam.date);
-      const headerDetails = [
-        exam.date ? formatDatePl(exam.date) : "",
-        ga ? `GA ${ga}` : ""
-      ].filter(Boolean).join(" · ");
-      const growthLine = [
-        `Rozwój ${exam.growth}`,
-        exam.efw ? `EFW ${exam.efw} g${exam.centile ? ` (${formatNumber(parseNumber(exam.centile), 1)} centyl)` : ""}` : ""
-      ].filter(Boolean).join(". ");
-      const systemsLine = `Układ krążenia ${exam.cardiac}. Pozostałe układy ${exam.other}. Przepływy ${exam.flows}.`;
-      return [
-        `${title}${headerDetails ? ` — ${headerDetails}` : ""}`,
-        `${growthLine}.`,
-        systemsLine,
-        exam.notes.trim()
-      ].filter(Boolean).join("\n");
-    })
-    .join("\n\n");
+function buildPrenatalExamsReport() {
+  const data = collectPrenatalExams();
+  const sections = [];
+
+  if ($("firstTrimesterNotPerformed").checked) {
+    sections.push("BADANIE I TRYMESTRU — nie wykonano.");
+  } else {
+    const date = $("firstTrimesterDate").value;
+    const ga = ultrasoundGa(date);
+    const details = [date ? formatDatePl(date) : "", ga ? `GA ${ga}` : "", $("firstTrimesterFhr").value ? `FHR ${$("firstTrimesterFhr").value}/min` : ""].filter(Boolean);
+    const trisomy = [riskText("T21", "riskT21"), riskText("T18", "riskT18"), riskText("T13", "riskT13")].filter(Boolean);
+    const obstetric = [
+      riskText("preekl. <34 tc", "riskPe34"),
+      riskText("preekl. <37 tc", "riskPe37"),
+      riskText("IUGR/FGR <37 tc", "riskFgr37"),
+      riskText("poród <34 tc", "riskPrem34")
+    ].filter(Boolean);
+    sections.push([
+      `BADANIE I TRYMESTRU${details.length ? ` — ${details.join(" · ")}` : ""}`,
+      trisomy.length ? `Ryzyka trisomii: ${trisomy.join("; ")}.` : "",
+      obstetric.length ? `Ryzyka zdarzeń położniczych: ${obstetric.join("; ")}.` : ""
+    ].filter(Boolean).join("\n"));
+  }
+
+  if (data.secondTrimester.notPerformed) {
+    sections.push("BADANIE II TRYMESTRU — nie wykonano.");
+  } else {
+    sections.push(ultrasoundReportLines("BADANIE II TRYMESTRU", data.secondTrimester).join("\n"));
+  }
+
+  const counts = { usg: 0, echo: 0, genetic: 0 };
+  data.additionalExams.forEach((exam) => {
+    counts[exam.type] += 1;
+    if (exam.type === "usg") {
+      sections.push(ultrasoundReportLines(`DODATKOWE USG ${counts.usg}`, exam).join("\n"));
+    } else if (exam.type === "echo") {
+      const header = [exam.date ? formatDatePl(exam.date) : "", ultrasoundGa(exam.date) ? `GA ${ultrasoundGa(exam.date)}` : ""].filter(Boolean).join(" · ");
+      sections.push([
+        `DODATKOWE ECHO ${counts.echo}${header ? ` — ${header}` : ""}`,
+        exam.fhr ? `FHR ${exam.fhr}/min.` : "",
+        `Wynik ${exam.result}.`,
+        exam.details?.trim()
+      ].filter(Boolean).join("\n"));
+    } else {
+      const header = exam.date ? ` — ${formatDatePl(exam.date)}` : "";
+      sections.push([
+        `BADANIE GENETYCZNE ${counts.genetic}${header}`,
+        `Rodzaj: ${exam.test}. Status: ${exam.status}.`,
+        exam.material ? `Materiał: ${exam.material}.` : "",
+        exam.laboratory ? `Laboratorium: ${exam.laboratory}.` : "",
+        exam.details?.trim(),
+        exam.notes?.trim()
+      ].filter(Boolean).join("\n"));
+    }
+  });
+  return sections.filter(Boolean).join("\n\n");
 }
 
-function buildBiometryReport() {
+function buildBiometryReport(result) {
   const values = [
     ["BPD", "bpd"],
     ["HC", "hc"],
     ["AC", "ac"],
-    ["FL", "flInput"]
+    ["FL", "flInput"],
+    ["TCD", "cerebellum"]
   ].map(([label, id]) => {
     const value = parseNumber($(id).value);
     return value === null ? null : `${label} ${formatNumber(value, 1)} mm`;
   }).filter(Boolean);
+  if (result.efw !== null) values.push(`EFW ${Math.round(result.efw)} g`);
+  if (result.efwCentile !== null) values.push(`EFW ${formatNumber(result.efwCentile, 1)} centyl`);
+  if (result.cua !== null) values.push(`CUA ${formatGa(Math.round(result.cua * 7))}`);
   return values.join(" · ");
 }
 
@@ -604,7 +833,6 @@ function collectMissingFields() {
   const required = [
     ["indication", "Wskazanie"],
     ["gaWeeks", "Wiek ciążowy (GA)"],
-    ["flInput", "FL"],
     ["fhr", "FHR"],
     ["conclusion", "Wnioski"]
   ];
@@ -612,6 +840,8 @@ function collectMissingFields() {
 }
 
 function buildReport() {
+  const biometryResult = calculateBiometry();
+  const cardiacSize = calculateCardiacSize();
   const measurementResults = calculateMeasurements();
   const dopplerResults = calculateDoppler();
   const report = [];
@@ -619,17 +849,6 @@ function buildReport() {
   const caseId = $("caseId").value.trim();
   const ga = formatGa();
   const gravida = $("gravida").value.trim();
-  const trisomyRisks = [
-    riskText("T21", "riskT21"),
-    riskText("T18", "riskT18"),
-    riskText("T13", "riskT13")
-  ].filter(Boolean);
-  const obstetricRisks = [
-    riskText("preekl. <34 tc", "riskPe34"),
-    riskText("preekl. <37 tc", "riskPe37"),
-    riskText("IUGR/FGR <37 tc", "riskFgr37"),
-    riskText("poród <34 tc", "riskPrem34")
-  ].filter(Boolean);
 
   report.push("BADANIE ECHOKARDIOGRAFICZNE PŁODU");
   if (caseId || examDate) report.push([caseId ? `ID: ${caseId}` : "", examDate ? `Data: ${examDate}` : ""].filter(Boolean).join(" · "));
@@ -642,15 +861,13 @@ function buildReport() {
   if ($("eddDate").value) pregnancyParts.push(`EDD ${formatDatePl($("eddDate").value)}`);
   pregnancyParts.push(`GA ${ga || "[uzupełnij]"}`);
   report.push(pregnancyParts.join(", "));
-  if (trisomyRisks.length) report.push(`Ryzyka trisomii: ${trisomyRisks.join("; ")}.`);
-  if (obstetricRisks.length) report.push(`Ryzyka zdarzeń położniczych: ${obstetricRisks.join("; ")}.`);
   report.push("");
 
-  const ultrasoundReport = buildUltrasoundReport();
-  if (ultrasoundReport) report.push(ultrasoundReport);
+  const prenatalExamsReport = buildPrenatalExamsReport();
+  if (prenatalExamsReport) report.push(prenatalExamsReport);
   report.push("");
 
-  const biometryReport = buildBiometryReport();
+  const biometryReport = buildBiometryReport(biometryResult);
   if (biometryReport) {
     report.push("BIOMETRIA");
     report.push(biometryReport);
@@ -658,10 +875,16 @@ function buildReport() {
   }
 
   const measurementReport = buildMeasurementReport(measurementResults);
-  if (measurementReport) {
+  const cardiacSizeParts = [
+    cardiacSize.axis !== null ? `Oś ${formatNumber(cardiacSize.axis, 1)}°` : "",
+    cardiacSize.heartArea !== null ? `Ha ${formatNumber(cardiacSize.heartArea, 2)}` : "",
+    cardiacSize.chestArea !== null ? `Ca ${formatNumber(cardiacSize.chestArea, 2)}` : "",
+    cardiacSize.areaRatio !== null ? `Ha/Ca ${formatNumber(cardiacSize.areaRatio, 2)}` : ""
+  ].filter(Boolean);
+  if (measurementReport || cardiacSizeParts.length) {
     report.push("POMIARY SERCA I Z-SCORE");
-    report.push(`FL ${formatNumber(parseNumber($("flInput").value), 1)} mm · GA ${ga || "—"}`);
-    report.push(measurementReport);
+    if (cardiacSizeParts.length) report.push(cardiacSizeParts.join(" · "));
+    if (measurementReport) report.push(measurementReport);
     report.push("");
   }
 
@@ -673,10 +896,13 @@ function buildReport() {
   }
 
   report.push("OPIS BADANIA");
-  report.push(`Jakość obrazowania ${$("imageQuality").value}.`);
+  const reducedQuality = $("imageQuality").value !== "standardowa";
+  report.push(`Jakość obrazowania ${$("imageQuality").value}${reducedQuality ? ", co obniża czułość i swoistość badania." : "."}`);
   report.push(`${$("fetusCount").value === "pojedynczy" ? "Pojedynczy żywy płód" : `Ciąża ${$("fetusCount").value}`} w położeniu ${$("presentation").value}.`);
   selectedFindings().forEach((text) => report.push(text));
-  if ($("additionalFindings").value.trim()) report.push($("additionalFindings").value.trim());
+  const abnormalPrefixes = findingOptions.map((item) => `${item.stem} ${item.abnormal}`);
+  const freeLines = splitTextLines($("additionalFindings").value).filter((line) => !abnormalPrefixes.some((prefix) => line.startsWith(prefix)));
+  freeLines.forEach((line) => report.push(line));
   report.push(`Rytm ${$("rhythm").value}. FHR ${$("fhr").value.trim() || "[uzupełnij]"} /min.`);
   report.push("");
 
@@ -693,6 +919,9 @@ function buildReport() {
 
   report.push("KOMENTARZ");
   const comments = selectedTexts("commentsChecklist");
+  if (reducedQuality) {
+    comments.push("Ze względu na utrudnione warunki obrazowania nie wszystkie struktury serca płodu były widoczne równie dokładnie. Oznacza to, że możliwość wykrycia lub wykluczenia niektórych nieprawidłowości była mniejsza niż w badaniu o standardowej jakości.");
+  }
   if ($("customComment").value.trim()) comments.push($("customComment").value.trim());
   report.push(comments.length ? comments.join("\n") : "—");
   report.push("");
@@ -731,7 +960,7 @@ function updateDatingNote() {
 
 function updateAll() {
   updateDatingNote();
-  updateUltrasoundGa();
+  updatePrenatalExamGa();
   const report = buildReport();
   $("reportPreview").textContent = report;
   updateValidation();
@@ -758,19 +987,29 @@ function reportFilename() {
 function serializeForm() {
   const fields = {};
   document.querySelectorAll(".app-header input, #echoForm input, #echoForm select, #echoForm textarea").forEach((element) => {
-    if (!element.id || element.closest(".ultrasound-exam")) return;
+    if (!element.id || element.closest(".exam-card") || element.closest(".additional-exam")) return;
     fields[element.id] = element.type === "checkbox" ? element.checked : element.value;
   });
   return {
-    version: 2,
+    version: 3,
     fields,
-    ultrasoundExams: collectUltrasoundExams()
+    prenatalExams: collectPrenatalExams()
   };
 }
 
 function restoreForm(data) {
-  const fields = data?.version === 2 ? data.fields : data;
-  if (data?.version === 2) resetUltrasoundExams(data.ultrasoundExams);
+  let fields = data;
+  if (data?.version === 3) {
+    fields = data.fields;
+    resetPrenatalExams(data.prenatalExams);
+  } else if (data?.version === 2) {
+    fields = data.fields;
+    const old = data.ultrasoundExams || [];
+    resetPrenatalExams({
+      secondTrimester: old[0] || {},
+      additionalExams: old.slice(1).map((exam) => ({ ...exam, type: "usg" }))
+    });
+  }
   Object.entries(fields || {}).forEach(([id, value]) => {
     const element = $(id);
     if (!element) return;
@@ -825,7 +1064,7 @@ function clearForm() {
   localStorage.removeItem("fetal-echo-report-draft");
   $("caseId").value = "";
   $("examDate").value = localIsoDate(new Date());
-  resetUltrasoundExams();
+  resetPrenatalExams();
   updateAll();
 }
 
@@ -845,20 +1084,29 @@ function setupEvents() {
   });
   ["gaWeeks", "gaDays"].forEach((id) => $(id).addEventListener("change", updateEddFromGa));
 
+  document.querySelectorAll(".finding-state").forEach((select) => {
+    select.addEventListener("change", () => {
+      syncAbnormalFindingLine(select);
+      updateAll();
+    });
+  });
   document.querySelectorAll("#echoForm input, #echoForm select, #echoForm textarea").forEach((element) => {
+    if (element.classList.contains("finding-state")) return;
     element.addEventListener(element.type === "checkbox" || element.tagName === "SELECT" ? "change" : "input", updateAll);
   });
-  $("ultrasoundExams").addEventListener("input", updateAll);
-  $("ultrasoundExams").addEventListener("change", updateAll);
-  $("ultrasoundExams").addEventListener("click", (event) => {
+  ["secondTrimesterExam", "additionalExams"].forEach((containerId) => {
+    $(containerId).addEventListener("input", updateAll);
+    $(containerId).addEventListener("change", updateAll);
+  });
+  $("additionalExams").addEventListener("click", (event) => {
     const removeButton = event.target.closest(".remove-exam");
     if (!removeButton) return;
-    removeButton.closest(".ultrasound-exam").remove();
-    renumberUltrasoundExams();
+    removeButton.closest(".additional-exam").remove();
+    renumberAdditionalExams();
     updateAll();
   });
-  $("addUltrasoundExam").addEventListener("click", () => {
-    addUltrasoundExam();
+  $("addAdditionalExam").addEventListener("click", () => {
+    addAdditionalExam($("additionalExamType").value);
     updateAll();
   });
 
@@ -877,10 +1125,10 @@ function setupEvents() {
 function init() {
   buildMeasurementRows();
   renderChecklists();
-  resetUltrasoundExams();
+  resetPrenatalExams();
   $("examDate").value = localIsoDate(new Date());
   loadDraft();
-  applyTheme(localStorage.getItem("fetal-echo-report-theme") || "light");
+  applyTheme(localStorage.getItem("fetal-echo-report-theme") || "dark");
   setupEvents();
   updateAll();
 }

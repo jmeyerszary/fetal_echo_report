@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-theme="dark">
   <header class="app-header">
     <div class="brand">
       <h1>Fetal Echo Report</h1>
@@ -40,7 +40,7 @@
 
         <div class="field-grid cols-4">
           <label class="span-2">
-            Wskazanie do badania <span class="required">*</span>
+            <span class="label-text">Wskazanie do badania <span class="required">*</span></span>
             <input id="indication" type="text" value="podejrzenie wady wrodzonej serca" required>
           </label>
           <label>
@@ -64,7 +64,7 @@
             <input id="eddDate" type="date">
           </label>
           <div class="field-group">
-            <span class="field-label">GA <span class="required">*</span></span>
+            <span class="field-label"><span class="label-text">GA <span class="required">*</span></span></span>
             <div class="inline-fields">
               <label class="sr-only" for="gaWeeks">Tygodnie</label>
               <input id="gaWeeks" type="number" min="10" max="45" step="1" placeholder="tyg." required>
@@ -91,7 +91,7 @@
             </select>
           </label>
           <label>
-            FHR [/min] <span class="required">*</span>
+            <span class="label-text">FHR [/min] <span class="required">*</span></span>
             <input id="fhr" type="number" min="40" max="260" step="1" placeholder="np. 142" required>
           </label>
           <label>
@@ -114,26 +114,55 @@
           </div>
         </div>
 
-        <h3>Badanie I trymestru — ryzyka trisomii 1:</h3>
-        <div class="field-grid cols-4">
-          <label>T21 <input id="riskT21" type="text" inputmode="numeric" placeholder="np. 2500"></label>
-          <label>T18 <input id="riskT18" type="text" inputmode="numeric" placeholder="np. 5000"></label>
-          <label>T13 <input id="riskT13" type="text" inputmode="numeric" placeholder="np. 10000"></label>
-        </div>
+        <article class="prenatal-fixed-exam">
+          <div class="ultrasound-exam-header">
+            <h3>Badanie I trymestru</h3>
+            <label class="not-performed-toggle">
+              <input id="firstTrimesterNotPerformed" type="checkbox">
+              <span>nie wykonano</span>
+            </label>
+          </div>
+          <div id="firstTrimesterContent">
+            <div class="field-grid cols-4">
+              <label>Data badania <input id="firstTrimesterDate" type="date"></label>
+              <div class="metric compact-metric">
+                <span>GA z daty badania i EDD</span>
+                <strong id="firstTrimesterGa">—</strong>
+              </div>
+              <label>FHR [/min] <input id="firstTrimesterFhr" type="number" min="40" max="260" step="1"></label>
+            </div>
+            <h3>Ryzyka trisomii i zdarzeń położniczych 1:</h3>
+            <div class="field-grid cols-4">
+              <label>T21 <input id="riskT21" type="text" inputmode="numeric" placeholder="np. 2500"></label>
+              <label>T18 <input id="riskT18" type="text" inputmode="numeric" placeholder="np. 5000"></label>
+              <label>T13 <input id="riskT13" type="text" inputmode="numeric" placeholder="np. 10000"></label>
+            </div>
+            <div class="field-grid cols-4 risk-second-line">
+              <label>Preeklampsja &lt;34 tc <input id="riskPe34" type="text" inputmode="numeric"></label>
+              <label>Preeklampsja &lt;37 tc <input id="riskPe37" type="text" inputmode="numeric"></label>
+              <label>IUGR/FGR &lt;37 tc <input id="riskFgr37" type="text" inputmode="numeric"></label>
+              <label>Poród przedwczesny &lt;34 tc <input id="riskPrem34" type="text" inputmode="numeric"></label>
+            </div>
+          </div>
+        </article>
 
-        <h3>Ryzyka zdarzeń położniczych 1:</h3>
-        <div class="field-grid cols-4">
-          <label>Preeklampsja &lt;34 tc <input id="riskPe34" type="text" inputmode="numeric"></label>
-          <label>Preeklampsja &lt;37 tc <input id="riskPe37" type="text" inputmode="numeric"></label>
-          <label>IUGR/FGR &lt;37 tc <input id="riskFgr37" type="text" inputmode="numeric"></label>
-          <label>Poród przedwczesny &lt;34 tc <input id="riskPrem34" type="text" inputmode="numeric"></label>
-        </div>
+        <div id="secondTrimesterExam"></div>
 
         <div class="subsection-header">
-          <h3>Badanie II trymestru i kolejne badania USG</h3>
-          <button id="addUltrasoundExam" class="button secondary compact" type="button">+ Dodaj badanie</button>
+          <h3>Dodatkowe badania prenatalne</h3>
+          <div class="add-exam-controls">
+            <label>
+              Kategoria
+              <select id="additionalExamType">
+                <option value="usg">USG</option>
+                <option value="echo">ECHO</option>
+                <option value="genetic">Genetyczne</option>
+              </select>
+            </label>
+            <button id="addAdditionalExam" class="button secondary compact" type="button">+ Dodaj badanie</button>
+          </div>
         </div>
-        <div id="ultrasoundExams" class="ultrasound-exams"></div>
+        <div id="additionalExams" class="ultrasound-exams"></div>
       </section>
 
       <details class="form-section collapsible-section" data-section="biometry">
@@ -150,11 +179,15 @@
             <label>BPD [mm] <input id="bpd" type="text" inputmode="decimal"></label>
             <label>HC [mm] <input id="hc" type="text" inputmode="decimal"></label>
             <label>AC [mm] <input id="ac" type="text" inputmode="decimal"></label>
-            <label>
-              FL [mm] <span class="required">*</span>
-              <input id="flInput" type="text" inputmode="decimal" placeholder="np. 52,4" required>
-            </label>
+            <label>FL [mm] <input id="flInput" type="text" inputmode="decimal" placeholder="np. 52,4"></label>
+            <label>Cerebellum / TCD [mm] <input id="cerebellum" type="text" inputmode="decimal"></label>
           </div>
+          <div class="biometry-results">
+            <div class="metric"><span>EFW Hadlock [g]</span><strong id="efwCalculated">—</strong></div>
+            <div class="metric"><span>EFW centyl INTERGROWTH</span><strong id="efwCentileCalculated">—</strong></div>
+            <div class="metric"><span>CUA Hadlock</span><strong id="cuaCalculated">—</strong></div>
+          </div>
+          <p class="calculation-note">EFW: Hadlock HC–AC–FL. Centyl: INTERGROWTH-21st względem ustalonego GA. CUA jest wiekiem wynikającym z biometrii i nie zmienia ustalonego datowania ciąży.</p>
         </div>
       </details>
 
@@ -187,6 +220,13 @@
               <strong id="abnormalCount">0</strong>
             </div>
           </div>
+          <div class="field-grid cols-4 cardiac-size-grid">
+            <label>Oś serca [°] <input id="cardiacAxis" type="text" inputmode="decimal"></label>
+            <label>Ha — pole serca <input id="heartArea" type="text" inputmode="decimal"></label>
+            <label>Ca — pole klatki piersiowej <input id="chestArea" type="text" inputmode="decimal"></label>
+            <div class="metric"><span>Ha/Ca</span><strong id="heartChestRatio">—</strong></div>
+          </div>
+          <div id="cardiacFlags" class="calculation-note"></div>
 
           <div class="table-scroll">
             <table class="data-table measurements-table">
@@ -235,49 +275,49 @@
                 <th>AV</th>
                 <td><label>vmax <input id="avVmax" type="text" inputmode="decimal"></label></td>
                 <td><output id="avPg">PG —</output></td>
-                <td><select id="avReg"><option value="–">AR –</option><option value="+">AR +</option></select></td>
+                <td><input id="avReg" type="text" value="AR –" list="arOptions" aria-label="Przepływ zwrotny aortalny"></td>
               </tr>
               <tr>
                 <th>PV</th>
                 <td><label>vmax <input id="pvVmax" type="text" inputmode="decimal"></label></td>
                 <td><output id="pvPg">PG —</output></td>
-                <td><select id="pvReg"><option value="–">PR –</option><option value="+">PR +</option></select></td>
+                <td><input id="pvReg" type="text" value="PR –" list="prOptions" aria-label="Przepływ zwrotny płucny"></td>
               </tr>
               <tr>
                 <th>MV</th>
                 <td class="paired-inputs"><label>e <input id="mvE" type="text" inputmode="decimal"></label><label>a <input id="mvA" type="text" inputmode="decimal"></label></td>
                 <td><output id="mvEa">E/A —</output></td>
-                <td><select id="mvReg"><option value="–">MR –</option><option value="+">MR +</option></select></td>
+                <td><input id="mvReg" type="text" value="MR –" list="mrOptions" aria-label="Przepływ zwrotny mitralny"></td>
               </tr>
               <tr>
                 <th>TV</th>
                 <td class="paired-inputs"><label>e <input id="tvE" type="text" inputmode="decimal"></label><label>a <input id="tvA" type="text" inputmode="decimal"></label></td>
                 <td><output id="tvEa">E/A —</output></td>
-                <td><select id="tvReg"><option value="–">TR –</option><option value="+">TR +</option></select></td>
+                <td><input id="tvReg" type="text" value="TR –" list="trOptions" aria-label="Przepływ zwrotny trójdzielny"></td>
               </tr>
               <tr>
                 <th>Cieśń aorty</th>
                 <td><label>vmax <input id="isthVmax" type="text" inputmode="decimal"></label></td>
                 <td><output id="isthPg">PG —</output></td>
-                <td><select id="isthReverse"><option value="–">rev –</option><option value="+">rev +</option></select></td>
+                <td><input id="isthReverse" type="text" value="rev –" list="reverseOptions"></td>
               </tr>
               <tr>
                 <th>DA</th>
                 <td><label>vmax <input id="daVmax" type="text" inputmode="decimal"></label></td>
                 <td><output id="daPg">PG —</output></td>
-                <td><select id="daReverse"><option value="–">rev –</option><option value="+">rev +</option></select></td>
+                <td><input id="daReverse" type="text" value="rev –" list="reverseOptions"></td>
               </tr>
               <tr>
                 <th>DV</th>
                 <td class="triple-inputs"><label>S <input id="dvS" type="text" inputmode="decimal"></label><label>D <input id="dvD" type="text" inputmode="decimal"></label><label>A <input id="dvA" type="text" inputmode="decimal"></label></td>
                 <td><output id="dvRatios">S/D — · D/A —</output></td>
-                <td><select id="dvReverse"><option value="–">rev a –</option><option value="+">rev a +</option></select></td>
+                <td><input id="dvReverse" type="text" value="rev a –" list="reverseAOptions"></td>
               </tr>
               <tr>
                 <th>UV</th>
                 <td>—</td>
                 <td>—</td>
-                <td><select id="uvPulsatile"><option value="–">puls. –</option><option value="+">puls. +</option></select></td>
+                <td><input id="uvPulsatile" type="text" value="puls. –" list="pulsatileOptions"></td>
               </tr>
               <tr>
                 <th>UA</th>
@@ -310,7 +350,7 @@
         <div id="findingsChecklist" class="findings-list"></div>
         <label class="block-label">
           Dodatkowy opis / nieprawidłowości
-          <textarea id="additionalFindings" rows="4" placeholder="Opis zmian niewymienionych powyżej"></textarea>
+          <textarea id="additionalFindings" rows="6" placeholder="Po wybraniu nieprawidłowego wyniku pojawi się tu linia wymagająca doprecyzowania."></textarea>
         </label>
       </section>
 
@@ -324,8 +364,8 @@
         </div>
 
         <label class="block-label">
-          Wnioski <span class="required">*</span>
-          <textarea id="conclusion" rows="3" required>Nie ma cech wady serca ani kardiomiopatii.</textarea>
+          <span class="label-text">Wnioski <span class="required">*</span></span>
+          <textarea id="conclusion" rows="3" required>Nie stwierdzono cech wady serca ani kardiomiopatii, krążenie wydolne. W czasie badania nie stwierdzono arytmii.</textarea>
         </label>
 
         <h3>Zalecenia</h3>
@@ -368,6 +408,14 @@
       <p class="disclaimer">Narzędzie wspomaga przygotowanie opisu. Wyniki, Z-score i tekst raportu wymagają weryfikacji osoby wykonującej badanie.</p>
     </aside>
   </main>
+
+  <datalist id="arOptions"><option value="AR –"><option value="AR +"></datalist>
+  <datalist id="prOptions"><option value="PR –"><option value="PR +"></datalist>
+  <datalist id="mrOptions"><option value="MR –"><option value="MR +"></datalist>
+  <datalist id="trOptions"><option value="TR –"><option value="TR +"></datalist>
+  <datalist id="reverseOptions"><option value="rev –"><option value="rev +"></datalist>
+  <datalist id="reverseAOptions"><option value="rev a –"><option value="rev a +"></datalist>
+  <datalist id="pulsatileOptions"><option value="puls. –"><option value="puls. +"></datalist>
 
   <footer>
     <p>Modele Z-score: Schneider et al. 2005; Pasquini et al. 2007. Datowanie LMP: EDD = LMP + 280 dni.</p>
